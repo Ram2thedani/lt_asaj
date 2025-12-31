@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ujian Latihan ASAJ Kelas 6 SD</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --math: #2980b9;
+            --bi: #27ae60;
+            --accent: #f39c12;
+            --bg: #ecf0f1;
+            --text: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            background-color: var(--primary);
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .section-math { background-color: var(--math); }
+        .section-bi { background-color: var(--bi); }
+
+        .question-card {
+            border-bottom: 1px solid #eee;
+            padding: 20px 0;
+        }
+
+        .question-text {
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+
+        .options label {
+            display: block;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .options label:hover {
+            background: #e9ecef;
+        }
+
+        input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        .btn-hint {
+            background: none;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+            margin-top: 5px;
+        }
+
+        .btn-hint:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .hint-box {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #fff3cd;
+            border-left: 4px solid var(--accent);
+            font-size: 0.9em;
+            color: #856404;
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.2em;
+            cursor: pointer;
+            margin-top: 30px;
+        }
+
+        .btn-submit:hover {
+            background-color: #1a252f;
+        }
+
+        /* Result Styles */
+        .result-box {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            background-color: #d4edda;
+            border: 2px solid #c3e6cb;
+            color: #155724;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .score-display {
+            font-size: 2.5em;
+            font-weight: bold;
+            display: block;
+            margin: 10px 0;
+        }
+
+        /* Feedback Styles */
+        .correct-answer {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .wrong-answer {
+            color: #c0392b;
+            text-decoration: line-through;
+        }
+        .feedback-text {
+            display: none;
+            margin-top: 5px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .diagram {
+            background: #fdfdfd;
+            border: 2px dashed #ccc;
+            padding: 15px;
+            margin-bottom: 10px;
+            text-align: center;
+            font-style: italic;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Latihan Ujian ASAJ Kelas 6</h1>
+    <div class="subtitle">Matematika & Bahasa Indonesia - Berdasarkan Panduan Belajar</div>
+
+    <div id="result-area" class="result-box">
+        Nilai Kamu:
+        <span class="score-display" id="score-text">0</span>
+        <div id="score-message"></div>
+        <button onclick="location.reload()" style="margin-top:10px; padding:5px 10px; cursor:pointer;">Ulangi Ujian</button>
+    </div>
+
+    <form id="quiz-form">
+        <div class="section-title section-math">A. MATEMATIKA (15 Soal)</div>
+        <div id="math-questions"></div>
+
+        <div class="section-title section-bi">B. BAHASA INDONESIA (15 Soal)</div>
+        <div id="bi-questions"></div>
+
+        <button type="button" class="btn-submit" onclick="calculateScore()">Selesai & Lihat Nilai</button>
+    </form>
+</div>
+
+<script>
+    // DATA SOAL
+    const questions = [
+        // --- MATEMATIKA (15 Soal) ---
+        // Topik: Bilangan Bulat
+        {
+            subject: "math",
+            q: "Hasil hitung dari 18 - 25 adalah ...",
+            options: ["-7", "7", "-13", "13"],
+            answer: 0,
+            hint: "Ingat konsep bilangan bulat: Jika angka pengurang (25) lebih besar dari angka yang dikurangi (18), hasilnya pasti negatif. Hitung selisih angkanya." // [cite: 7]
+        },
+        {
+            subject: "math",
+            q: "Suhu es krim mula-mula -3°C. Karena dikeluarkan dari kulkas, suhunya naik 8°C. Suhu es krim sekarang adalah ...",
+            options: ["-11°C", "-5°C", "5°C", "11°C"],
+            answer: 2,
+            hint: "Gunakan operasi penjumlahan karena suhu 'naik'. Mulai dari titik -3, lalu hitung 8 langkah ke arah positif." // [cite: 15]
+        },
+        {
+            subject: "math",
+            q: "Seekor ikan berenang di kedalaman 20 meter di bawah laut (ditulis -20). Burung terbang 15 meter di atas laut. Berapa jarak antara ikan dan burung?",
+            options: ["5 meter", "35 meter", "-5 meter", "-35 meter"],
+            answer: 1,
+            hint: "Untuk mencari jarak total, kurangi posisi tertinggi dengan posisi terendah. Ingat aturan pengurangan bilangan negatif (min ketemu min menjadi plus)." // [cite: 6]
+        },
+        // Topik: Pecahan
+        {
+            subject: "math",
+            q: "Hasil dari 1/3 + 2/6 adalah ...",
+            options: ["3/9", "2/3", "3/6", "1/2"],
+            answer: 1,
+            hint: "Samakan penyebutnya terlebih dahulu menjadi 6. Ubah pecahan 1/3 agar penyebutnya menjadi 6, lalu jumlahkan dengan 2/6 dan sederhanakan hasilnya." // [cite: 22]
+        },
+        {
+            subject: "math",
+            q: "Ani membawa dua buah pizza untuk makan malam. Pizza A dipotong menjadi 4 bagian yang sama besar. Ayah memakan 2 bagian pizza A. Pizza B dipotong menjadi 8 bagian yang sama besar. Ibu memakan 1 bagian pizza B. Jika semua bagian pizza yang dimakan dihitung dalam potongan per-delapan (1/8), berapa jumlah seluruh potongan pizza yang dimakan?",
+            options: ["3/8", "5/8", "3/12", "6/8"],
+            answer: 1,
+            hint: "Ubah pecahan pizza A (2/4) menjadi pecahan dengan penyebut 8. Setelah penyebutnya sama, jumlahkan pembilangnya." // [cite: 37]
+        },
+        {
+            subject: "math",
+            q: "Ibu membeli 1/2 kg gula dan 0,25 kg tepung. Berapa kg total belanjaan ibu dalam bentuk pecahan?",
+            options: ["3/4 kg", "1/4 kg", "2/3 kg", "1/8 kg"],
+            answer: 0,
+            hint: "Ubah bilangan desimal 0,25 menjadi bentuk pecahan biasa. Setelah itu, jumlahkan dengan 1/2 dengan menyamakan penyebutnya." // [cite: 46]
+        },
+        // Topik: Persen
+        {
+            subject: "math",
+            q: "Bentuk pecahan biasa paling sederhana dari 60% adalah ...",
+            options: ["60/100", "6/10", "3/5", "3/4"],
+            answer: 2,
+            hint: "Ubah bentuk persen menjadi per seratus, lalu sederhanakan dengan membagi pembilang dan penyebut dengan faktor persekutuan terbesar (FPB)-nya." // [cite: 46]
+        },
+        {
+            subject: "math",
+            q: "Harga mainan Rp50.000. Mendapat diskon 20%. Berapa rupiah besar potongannya?",
+            options: ["Rp10.000", "Rp20.000", "Rp5.000", "Rp2.000"],
+            answer: 0,
+            hint: "Ubah 20% menjadi pecahan biasa. Kalikan pecahan tersebut dengan harga awal untuk menemukan nilai diskon." // [cite: 52]
+        },
+        {
+            subject: "math",
+            q: "Di kelas ada 40 siswa. 25% siswa suka matematika. Berapa orang yang suka matematika?",
+            options: ["25 orang", "15 orang", "10 orang", "4 orang"],
+            answer: 2,
+            hint: "Ingat pecahan biasa dari 25%, lalu kalikan pecahan tersebut dengan jumlah seluruh siswa." // [cite: 50]
+        },
+        // Topik: Geometri
+        {
+            subject: "math",
+            q: "Persegi panjang memiliki panjang 12 cm dan lebar 5 cm. Luasnya adalah ...",
+            options: ["17 cm²", "34 cm²", "60 cm²", "50 cm²"],
+            answer: 2,
+            hint: "Gunakan rumus Luas Persegi Panjang: Panjang dikalikan dengan Lebar." // [cite: 61]
+        },
+        {
+            subject: "math",
+            q: "Keliling persegi panjang dengan panjang 10 cm dan lebar 5 cm adalah ...",
+            options: ["15 cm", "30 cm", "50 cm", "25 cm"],
+            answer: 1,
+            hint: "Hitung jumlah panjang seluruh sisi luarnya, atau gunakan rumus: 2 dikali (Panjang ditambah Lebar)." // [cite: 63]
+        },
+        {
+            subject: "math",
+            q: "Diketahui sebuah bangun ruang balok memiliki ukuran panjang 4 cm, lebar 2 cm, dan tinggi 3 cm. Berapakah volume balok tersebut?",
+            options: ["9 cm³", "12 cm³", "24 cm³", "20 cm³"],
+            answer: 2,
+            hint: "Gunakan rumus Volume Balok: Panjang x Lebar x Tinggi." // [cite: 67]
+        },
+        {
+            subject: "math",
+            q: "Sebuah bak mandi berbentuk balok volumenya 100 cm³. Jika panjang 5 cm dan lebar 4 cm, berapakah tingginya?",
+            options: ["5 cm", "4 cm", "10 cm", "20 cm"],
+            answer: 0,
+            hint: "Kalikan panjang dan lebar terlebih dahulu. Kemudian, bagi Volume dengan hasil perkalian tersebut untuk mendapatkan tinggi." // [cite: 68]
+        },
+        // Topik: Data
+        {
+            subject: "math",
+            q: "Diagram batang menunjukkan siswa yang suka apel 15 orang dan jeruk 20 orang. Selisih siswa yang suka jeruk dan apel adalah ...",
+            options: ["35 orang", "5 orang", "15 orang", "20 orang"],
+            answer: 1,
+            hint: "Kurangi jumlah siswa yang paling banyak dengan jumlah siswa yang paling sedikit berdasarkan data diagram." // [cite: 73]
+        },
+        {
+            subject: "math",
+            q: "Di sebuah kelas, jumlah seluruh siswa adalah 40 orang. Jika pada hari ini siswa yang hadir berjumlah 30 orang, berapakah jumlah siswa yang tidak hadir?",
+            options: ["10 siswa", "20 siswa", "5 siswa", "15 siswa"],
+            answer: 0,
+            hint: "Kurangi jumlah total seluruh siswa dengan jumlah siswa yang hadir." // [cite: 77]
+        },
+
+        // --- BAHASA INDONESIA (15 Soal) ---
+        // Topik: Ide Pokok
+        {
+            subject: "bi",
+            q: "Ide pokok biasanya dapat ditemukan pada ...",
+            options: ["Kalimat terakhir saja", "Tengah paragraf", "Kalimat pertama atau awal paragraf", "Judul bacaan"],
+            answer: 2,
+            hint: "Perhatikan kalimat utama dalam paragraf. Biasanya terletak di bagian paling awal atau paling akhir." // [cite: 83]
+        },
+        {
+            subject: "bi",
+            q: "Apa yang dimaksud dengan Ide Pokok?",
+            options: ["Kalimat penjelas", "Gagasan utama atau inti paragraf", "Kesimpulan akhir", "Kata-kata sulit"],
+            answer: 1,
+            hint: "Cari jawaban yang mendefinisikan hal terpenting atau dasar permasalahan dalam sebuah paragraf." // [cite: 81]
+        },
+        {
+            subject: "bi",
+            q: "Bacalah teks berikut: 'Bunga melati memiliki wangi yang harum. Warnanya putih bersih membuat mata sejuk memandang. Tanaman ini sering dijadikan hiasan pagar.' Ide pokok paragraf tersebut adalah...",
+            options: ["Wangi bunga melati", "Warna bunga melati", "Ciri-ciri bunga melati", "Pagar rumah"],
+            answer: 2,
+            hint: "Tentukan apa yang sedang dibahas secara keseluruhan oleh kalimat-kalimat dalam teks tersebut." // [cite: 81]
+        },
+        // Topik: Kata Baku
+        {
+            subject: "bi",
+            q: "Manakah penulisan kata baku yang benar menurut KBBI?",
+            options: ["Apotik", "Apotek", "Aputik", "Apotiek"],
+            answer: 1,
+            hint: "Ingat kata profesi 'Apoteker'. Gunakan huruf vokal yang sama dengan kata profesinya." // [cite: 86]
+        },
+        {
+            subject: "bi",
+            q: "Adik meminta _____ kepada Ibu untuk bermain bola. Kata baku yang tepat adalah...",
+            options: ["Izin", "Ijin", "Idzin", "Ejin"],
+            answer: 0,
+            hint: "Periksa penggunaan huruf konsonan tengahnya, apakah menggunakan 'z' atau 'j' sesuai kaidah baku." // [cite: 86]
+        },
+        {
+            subject: "bi",
+            q: "Manakah kelompok kata baku yang benar semua?",
+            options: ["Resiko, Praktek, Jadwal", "Risiko, Praktik, Jadwal", "Resiko, Praktik, Jadual", "Risiko, Praktek, Jadual"],
+            answer: 1,
+            hint: "Perhatikan huruf vokal 'i' atau 'e' pada kata serapan dari 'Risk' dan 'Practice'." // [cite: 86]
+        },
+        {
+            subject: "bi",
+            q: "Kata tidak baku dari 'Nasihat' adalah...",
+            options: ["Nasehat", "Nasihat", "Nasikhat", "Neshat"],
+            answer: 0,
+            hint: "Kata baku menggunakan huruf 'i' setelah 's'. Pilih jawaban yang merupakan bentuk salah/tidak bakunya." // [cite: 85]
+        },
+        {
+            subject: "bi",
+            q: "Ayah membeli obat di _____. (Lengkapi dengan kata baku)",
+            options: ["Apotik", "Apotek", "Opatek", "Obat-shop"],
+            answer: 1,
+            hint: "Pilihlah ejaan tempat membeli obat yang sesuai dengan Kamus Besar Bahasa Indonesia (KBBI)." // [cite: 86]
+        },
+        // Topik: Kesimpulan
+        {
+            subject: "bi",
+            q: "Rumus sederhana untuk membuat kesimpulan adalah...",
+            options: ["Siapa + Dimana", "Apa + Mengapa + Bagaimana", "Kapan + Dimana", "Bagaimana + Kapan"],
+            answer: 1,
+            hint: "Cari rumus yang memuat unsur: masalah utama, penyebab, dan solusi atau akibatnya." // [cite: 90]
+        },
+        {
+            subject: "bi",
+            q: "Kesimpulan adalah ... dari keseluruhan isi bacaan.",
+            options: ["Salinan ulang", "Ringkasan singkat", "Kalimat pembuka", "Daftar pertanyaan"],
+            answer: 1,
+            hint: "Pilih jawaban yang artinya memadatkan seluruh isi bacaan menjadi lebih pendek namun jelas." // [cite: 88]
+        },
+        {
+            subject: "bi",
+            q: "Teks: 'Musim kemarau panjang menyebabkan sungai kering. Petani gagal panen karena tidak ada air.' Kesimpulan yang tepat adalah...",
+            options: ["Petani sedang sedih.", "Musim kemarau menyebabkan gagal panen karena kekeringan.", "Sungai kering sekali.", "Air sangat penting."],
+            answer: 1,
+            hint: "Gabungkan sebab (kemarau) dan akibat (gagal panen) menjadi satu kalimat yang utuh." // [cite: 90]
+        },
+        // Variasi Soal Cerita / Konteks
+        {
+            subject: "bi",
+            q: "Sinta rajin menabung. Ia menyisihkan uang jajan setiap hari. Ide pokok kalimat tersebut adalah tentang...",
+            options: ["Sinta anak nakal", "Uang jajan Sinta", "Kebiasaan menabung Sinta", "Hari-hari Sinta"],
+            answer: 2,
+            hint: "Fokus pada perilaku atau kegiatan positif yang dilakukan Sinta secara rutin." // [cite: 81]
+        },
+        {
+            subject: "bi",
+            q: "Kata baku dari 'Aktifitas' adalah...",
+            options: ["Aktifitas", "Aktivitas", "Aktipitas", "Actifity"],
+            answer: 1,
+            hint: "Perhatikan kata serapan aslinya 'Activity'. Gunakan huruf 'v' atau 'f' yang sesuai kaidah serapan." // [cite: 85]
+        },
+        {
+            subject: "bi",
+            q: "Tujuan memahami kata baku adalah agar...",
+            options: ["Terlihat keren", "Sesuai dengan kaidah bahasa (KBBI)", "Sulit dimengerti", "Bisa gaul"],
+            answer: 1,
+            hint: "Fikirkan mengapa kita memerlukan standar bahasa resmi yang tercatat dalam kamus." // [cite: 85]
+        },
+        {
+            subject: "bi",
+            q: "Manakah kalimat yang efektif dan baku?",
+            options: ["Para hadirin sekalian dimohon berdiri.", "Hadirin dimohon berdiri.", "Para bapak-bapak sekalian.", "Banyak murid-murid belajar."],
+            answer: 1,
+            hint: "Pilih kalimat yang paling hemat kata. Hindari penggunaan dua kata penunjuk jamak secara bersamaan (seperti 'banyak' bertemu pengulangan kata)." // [cite: 85]
+        }
+    ];
+
+    // FUNGSI RENDER SOAL
+    function renderQuiz() {
+        const mathContainer = document.getElementById('math-questions');
+        const biContainer = document.getElementById('bi-questions');
+
+        questions.forEach((item, index) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            
+            // Buat HTML Pilihan Ganda
+            let optionsHTML = '';
+            item.options.forEach((opt, optIndex) => {
+                optionsHTML += `
+                    <label id="label-${index}-${optIndex}">
+                        <input type="radio" name="q${index}" value="${optIndex}">
+                        ${opt}
+                    </label>
+                `;
+            });
+
+            card.innerHTML = `
+                <div class="question-text">${index + 1}. ${item.q}</div>
+                <div class="options">${optionsHTML}</div>
+                <button type="button" class="btn-hint" onclick="toggleHint('hint-${index}')">💡 Show Hint</button>
+                <div id="hint-${index}" class="hint-box">${item.hint}</div>
+                <div id="feedback-${index}" class="feedback-text"></div>
+            `;
+
+            if (item.subject === 'math') {
+                mathContainer.appendChild(card);
+            } else {
+                biContainer.appendChild(card);
+            }
+        });
+    }
+
+    // FUNGSI SHOW HINT
+    function toggleHint(id) {
+        const el = document.getElementById(id);
+        el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+    }
+
+    // FUNGSI HITUNG NILAI
+    function calculateScore() {
+        let score = 0;
+        let totalQuestions = questions.length;
+
+        questions.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const feedbackEl = document.getElementById(`feedback-${index}`);
+            
+            // Reset style
+            for(let i=0; i<4; i++) {
+                const label = document.getElementById(`label-${index}-${i}`);
+                if(label) label.style.backgroundColor = '#f8f9fa';
+            }
+
+            if (selected) {
+                const answerVal = parseInt(selected.value);
+                if (answerVal === item.answer) {
+                    score++;
+                    feedbackEl.innerHTML = "✅ Benar!";
+                    feedbackEl.className = "feedback-text correct-answer";
+                    document.getElementById(`label-${index}-${answerVal}`).style.backgroundColor = "#d4edda";
+                } else {
+                    feedbackEl.innerHTML = `❌ Salah. Jawaban yang benar: ${item.options[item.answer]}`;
+                    feedbackEl.className = "feedback-text wrong-answer";
+                    document.getElementById(`label-${index}-${answerVal}`).style.backgroundColor = "#f8d7da";
+                    document.getElementById(`label-${index}-${item.answer}`).style.backgroundColor = "#d4edda"; // Highlight yg benar
+                }
+            } else {
+                feedbackEl.innerHTML = `⚠️ Tidak diisi. Jawaban yang benar: ${item.options[item.answer]}`;
+                feedbackEl.className = "feedback-text wrong-answer";
+                document.getElementById(`label-${index}-${item.answer}`).style.backgroundColor = "#d4edda";
+            }
+            feedbackEl.style.display = 'block';
+        });
+
+        // Tampilkan Hasil
+        const finalScore = Math.round((score / totalQuestions) * 100);
+        const resultArea = document.getElementById('result-area');
+        const scoreText = document.getElementById('score-text');
+        const scoreMsg = document.getElementById('score-message');
+
+        scoreText.innerText = finalScore;
+        
+        if(finalScore >= 80) {
+            scoreMsg.innerText = "Luar biasa! Kamu sudah siap ujian.";
+        } else if (finalScore >= 60) {
+            scoreMsg.innerText = "Bagus, tapi perlu latihan lagi di bagian yang salah.";
+        } else {
+            scoreMsg.innerText = "Tetap semangat! Coba baca lagi panduannya dan ulangi tes ini.";
+        }
+
+        resultArea.style.display = 'block';
+        window.scrollTo(0, 0);
+    }
+
+    // Jalankan render saat halaman dimuat
+    renderQuiz();
+
+</script>
+
+</body>
+</html>
